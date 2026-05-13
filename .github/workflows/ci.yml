@@ -1,0 +1,38 @@
+name: Validate Project
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show Docker versions
+        run: |
+          docker --version
+          docker compose version
+
+      - name: Validate expected files
+        run: |
+          test -f docker-compose.yml
+          test -f README.md
+          test -f .env.example
+          test -f .gitignore
+          test -f data/.gitkeep
+
+      - name: Validate Docker Compose syntax
+        run: docker compose config
+
+      - name: Validate README sections
+        run: |
+          grep -q "## Status do projeto" README.md
+          grep -q "## O que este projeto demonstra" README.md
+          grep -q "## Troubleshooting" README.md
+          grep -q "## Como executar" README.md
